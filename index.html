@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Recorrido de un pedido</title>
+  <link rel="stylesheet" href="layout.css">
+  <script defer src="example.js"></script>
+  <script defer src="core.js"></script>
+</head>
+<body>
+  <header><span>Mapa interactivo</span><button id="download">Descargar PNG</button></header>
+  <main>
+    <h1>Recorrido de un pedido</h1>
+    <p>Elegí una tarea para ver los detalles. Podés ampliar una etapa con el botón + y volver con Escape.</p>
+    <div class="board-viewport" tabindex="0" role="region" aria-label="Etapas de un pedido">
+      <div id="architectureBoard" data-stage="products">
+        <div class="axis">Desde la compra hasta la entrega</div>
+        <div id="pillarGrid"></div>
+        <div id="crossGrid"><div>Seguimiento del pedido</div><div>Atención al cliente</div></div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
