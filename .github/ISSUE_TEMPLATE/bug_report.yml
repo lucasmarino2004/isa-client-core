@@ -1,0 +1,34 @@
+name: Report a problem
+description: Share a reproducible issue with the map or the PNG download.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: This report will be public. Use synthetic examples and remove private URLs, personal data, and credentials.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, version and device
+      placeholder: Chrome on Android, touch input
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include a minimal example or refer to a step in the public demo.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true

@@ -3,23 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Recorrido de un pedido</title>
-  <link rel="stylesheet" href="layout.css">
-  <script defer src="example.js"></script>
-  <script defer src="core.js"></script>
+  <meta name="description" content="Explore order fulfillment and data processing as interactive, keyboard-accessible process maps. Download a PNG or reuse the JavaScript module.">
+  <meta name="theme-color" content="#112f3c">
+  <title>ISA Client Core · Mapa interactivo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./map.css">
+  <link rel="stylesheet" href="./layout.css">
+  <script type="module" src="./example.js"></script>
 </head>
 <body>
-  <header><span>Mapa interactivo</span><button id="download">Descargar PNG</button></header>
-  <main>
-    <h1>Recorrido de un pedido</h1>
-    <p>Elegí una tarea para ver los detalles. Podés ampliar una etapa con el botón + y volver con Escape.</p>
-    <div class="board-viewport" tabindex="0" role="region" aria-label="Etapas de un pedido">
-      <div id="architectureBoard" data-stage="products">
-        <div class="axis">Desde la compra hasta la entrega</div>
-        <div id="pillarGrid"></div>
-        <div id="crossGrid"><div>Seguimiento del pedido</div><div>Atención al cliente</div></div>
+  <header>
+    <nav class="wrap">
+      <div class="identity">
+        <svg width="35" height="34" viewBox="0 0 36 34" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2.5" d="M5 26V9h14v17h12"/>
+          <path fill="#74ebcf" d="M0 21h10v10H0zM14 4h10v10H14zM26 21h10v10H26z"/>
+        </svg>
+        <span>ISA Client Core</span>
       </div>
+      <a class="docs" href="https://github.com/lucasmarino2004/isa-client-core#readme" data-string="guide">Guía de uso</a>
+      <a href="https://github.com/lucasmarino2004/isa-client-core">GitHub
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg>
+      </a>
+      <button id="language" type="button" lang="en" aria-label="EN · Switch to English">EN</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1 id="title">Del pedido a la entrega</h1>
+        <p id="subtitle">Seleccioná una etapa para ver qué recibe, qué hace y qué entrega.</p>
+      </div>
+      <button id="download" class="primary" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        <span data-string="download">Descargar PNG</span>
+      </button>
     </div>
+
+    <section class="workspace" aria-labelledby="title">
+      <div class="toolbar">
+        <label for="scenario" data-string="example">Ejemplo</label>
+        <div class="picker">
+          <select id="scenario">
+            <option value="order">Logística</option>
+            <option value="data">Datos</option>
+          </select>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+        </div>
+        <span id="progress" aria-live="polite"></span>
+      </div>
+      <div id="map"></div>
+      <div id="hint">
+        <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="2"/><path d="M5 9h.25M9.5 9h.25M14 9h.25M18.5 9h.25M5 12h.25M9.5 12h.25M14 12h.25M18.5 12h.25M8 15h8"/></svg>
+        <span data-string="keys">Usá las flechas para moverte, Enter para abrir y Escape para volver.</span>
+      </div>
+      <section id="detail" aria-labelledby="detail-title" hidden>
+        <div class="detail-top">
+          <h2 id="detail-title" tabindex="-1"></h2>
+          <button id="back" type="button">
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>
+            <span data-string="close">Cerrar</span>
+          </button>
+        </div>
+        <div class="detail-grid">
+          <div><h3 data-string="input">Entrada</h3><p id="input"></p></div>
+          <div><h3 data-string="action">Acción</h3><p id="action"></p></div>
+          <div><h3 data-string="output">Salida</h3><p id="output"></p></div>
+        </div>
+        <div class="detail-nav">
+          <button type="button" id="prev">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>
+            <span data-string="previous">Anterior</span>
+          </button>
+          <button type="button" id="next">
+            <span data-string="next">Siguiente</span>
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </section>
+    </section>
+    <p role="alert" id="error" hidden></p>
+    <noscript>Activá JavaScript para explorar el mapa. Enable JavaScript to explore the map.</noscript>
+    <footer>
+      <div><strong>ISA Client Core</strong> <a href="https://github.com/lucasmarino2004/isa-client-core/releases/tag/v0.1.0">v0.1.0</a></div>
+      <span data-string="synthetic">Ejemplos con datos ficticios</span>
+      <a href="https://github.com/lucasmarino2004/isa-client-core/issues/new/choose" data-string="issue">Informar un problema</a>
+    </footer>
   </main>
 </body>
 </html>

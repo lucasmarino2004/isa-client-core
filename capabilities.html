@@ -1,26 +1,12 @@
 <!doctype html>
-<html lang="es" class="product-page-pending">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Detalle de la tarea</title>
-  <link rel="stylesheet" href="layout.css">
-  <script defer src="example.js"></script>
-  <script defer src="core.js"></script>
-</head>
-<body>
-  <div id="productPageLoading" class="product-page-loading" role="status">
-    <div data-loading-status>Cargando…</div>
-    <span data-loading-track class="product-page-loading__spinner"></span>
-    <div data-loading-error hidden>No se pudo mostrar la tarea.</div>
-    <div data-loading-actions hidden><button data-loading-retry>Reintentar</button></div>
-  </div>
-  <header class="breadcrumb"><a data-capability-back href="index.html">Volver al mapa</a><span id="productCrumb"></span></header>
-  <main data-loading-surface inert>
-    <p id="productCategory"></p>
-    <h1 id="sectionTitle"></h1>
-    <p id="productDescription"></p>
-    <section id="sectionStage" aria-live="polite" aria-busy="true"></section>
-  </main>
-</body>
+<html lang="en">
+<meta charset="utf-8">
+<title>ISA Client Core</title>
+<a href="./">Open the map</a>
+<script>
+  // Preserve links from the original order-tracking example.
+  const id = new URLSearchParams(location.search).get('id');
+  const known = ['order', 'payment', 'stock', 'package', 'shipping', 'delivery'];
+  location.replace('./' + (known.includes(id) ? '#order/' + id : ''));
+</script>
 </html>

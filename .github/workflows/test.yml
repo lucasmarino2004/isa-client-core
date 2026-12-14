@@ -1,0 +1,33 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: node --test test/unit.test.mjs
+      - name: Install the test driver in the runner's temporary directory
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --cache "$RUNNER_TEMP/npm-cache" \
+            --ignore-scripts --no-audit --no-fund --no-save --no-package-lock playwright@1.62.1
+      - name: Exercise the app in Chrome
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/browser/node_modules/playwright/index.mjs
+        run: |
+          export CHROME_EXECUTABLE="$(command -v google-chrome)"
+          node test/browser.mjs

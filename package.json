@@ -1,0 +1,37 @@
+{
+  "name": "isa-client-core",
+  "version": "0.1.0",
+  "description": "Keyboard-accessible process maps and PNG export for web applications",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "./map.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./core.d.ts",
+      "import": "./core.js"
+    },
+    "./download": {
+      "types": "./download.d.ts",
+      "import": "./download.js"
+    },
+    "./map.css": "./map.css"
+  },
+  "files": [
+    "core.js",
+    "download.js",
+    "map.css",
+    "core.d.ts",
+    "download.d.ts"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucasmarino2004/isa-client-core.git"
+  },
+  "scripts": {
+    "test": "node --test test/unit.test.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "types": "./core.d.ts"
+}
