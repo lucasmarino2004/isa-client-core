@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ISA · Architecture explorer</title>
+  <meta name="description" content="Explore the same architecture by area, capability or product. Open an architecture, zoom into a pillar or inspect a product.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="architecture.css">
+  <link rel="stylesheet" href="pillar-focus.css">
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="architecture.js"></script>
+  <script defer src="pillar-focus.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body class="architecture-embed">
+  <header class="top">
+    <strong>ISA <span>Client Core</span></strong>
+    <span id="sample"></span>
+    <a href="https://github.com/lucasmarino2004/isa-client-core#readme" id="guide">GitHub ↗</a>
+    <a id="lang" href="?lang=es">ES</a>
+  </header>
+  <main class="architecture-story">
+    <div class="architecture-sticky">
+      <header class="stage-header">
+        <h1 id="title"></h1>
+        <nav class="stage-tabs" aria-labelledby="title">
+          <button type="button" data-stage="areas" class="stage-tab"></button>
+          <button type="button" data-stage="capabilities" class="stage-tab"></button>
+          <button type="button" data-stage="products" class="stage-tab"></button>
+        </nav>
+      </header>
+      <div class="board-viewport" role="region" tabindex="0" aria-labelledby="title">
+        <div class="architecture-board" id="architectureBoard">
+          <div class="macro-bands"></div>
+          <div class="pillar-grid" id="pillarGrid"></div>
+          <div class="cross-grid" id="crossGrid"></div>
+        </div>
+      </div>
+      <footer><select id="jump"></select><span id="hint"></span><a href="../" id="other"></a></footer>
+    </div>
+  </main>
+  <dialog id="sheet" aria-labelledby="heading">
+    <div class="sheet-banner"><span id="kind"></span><button id="close" type="button">×</button></div>
+    <div class="sheet-content">
+      <h2 id="heading"></h2>
+      <div id="info"></div>
+      <button type="button" id="return"></button>
+    </div>
+  </dialog>
+</body>
+</html>

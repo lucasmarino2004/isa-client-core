@@ -1,0 +1,294 @@
+/* Presentation focus stays in the active reading, using its live content. */
+/* Only glyph paint moves to the overlay: native labels still size their cards
+ * and supply accessible names. Logos, borders and hit targets stay live. */
+[data-presentation-text-source] {
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+}
+.presentation-text-motion {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.presentation-motion-word {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  white-space: pre;
+  line-height: normal;
+  transform-origin: 0 0;
+}
+/* One clock owns card, group and logo geometry during the presentation zoom. */
+#architectureBoard[data-presentation-moving] :is(.pillar-body, .intelligence-operations-content, .security-product-groups, .security-capability-clusters),
+#architectureBoard[data-presentation-moving] :is(.pillar-body, .intelligence-operations-content, .security-product-groups, .security-capability-clusters) * {
+  transition: none !important;
+}
+/* Geometry belongs to the presentation clock, including immediate restoration
+ * under reduced motion; the global .01ms fallback otherwise adds a stale frame. */
+#architectureBoard:is([data-stage="areas"], [data-stage="capabilities"], [data-stage="products"]),
+#architectureBoard:is([data-stage="areas"], [data-stage="capabilities"], [data-stage="products"]) :is(.pillar-grid, .cross-grid, .macro-bands, [data-zoom-node]) {
+  transition: none !important;
+}
+#architectureBoard[data-stage="capabilities"] .pillar-body,
+#architectureBoard[data-stage="capabilities"] .security-capability-clusters,
+#architectureBoard[data-stage="capabilities"] .intelligence-operations-content {
+  z-index: 3;
+  pointer-events: none;
+}
+#architectureBoard[data-stage="capabilities"] :is(.pillar-body, .security-capability-clusters, .intelligence-operations-content) :is(button, a, [role="button"]) {
+  pointer-events: auto;
+}
+#architectureBoard .presentation-focus-hitarea { display: none; }
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .presentation-focus-hitarea {
+  position: absolute;
+  display: block;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .presentation-focus-hitarea[aria-expanded="true"] {
+  cursor: zoom-out;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .presentation-focus-hitarea:focus-visible {
+  outline: 2px solid var(--blue-60);
+  outline-offset: -3px;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .pillar > .pillar-zoom-hitarea {
+  z-index: 4;
+  height: var(--presentation-heading-height, 34px);
+  bottom: auto;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) #crossGrid [data-zoom-node] > .layer-zoom-hitarea {
+  position: absolute;
+  inset: 0 auto 0 0;
+  grid-column: auto;
+  grid-row: auto;
+  transform: none !important;
+  z-index: 4;
+  width: calc(var(--presentation-heading-width, 156px) + 8px);
+  height: 100%;
+  color: var(--layer-border);
+}
+/* Horizontal titles open their architecture. The separate magnifier lane
+ * and the free product/capability surface operate presentation zoom. */
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) #crossGrid [data-zoom-node] {
+  grid-template-columns: 156px 44px minmax(0, 1fr);
+  column-gap: 8px;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) #crossGrid [data-zoom-node] > :is(.intelligence-operations-content, .security-product-groups, .security-capability-clusters) {
+  grid-column: 3;
+}
+.presentation-focus-rail, .presentation-focus-footer { display: none; }
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .presentation-focus-rail {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--presentation-heading-width) + 8px);
+  width: 44px;
+  color: var(--layer-border, var(--blue-60));
+  background: #ffffff;
+  border-inline: 1px solid var(--layer-border, var(--blue-60));
+  pointer-events: none;
+}
+.presentation-focus-rail svg, .presentation-focus-footer svg { width: 20px; height: 20px; fill: currentColor; }
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"]) .presentation-focus-rail {
+  /* Cover the row's horizontal stroke even at fractional board scales. */
+  top: -1px;
+  bottom: -1px;
+  border-block: 0;
+}
+.presentation-focus-hitarea[aria-expanded="true"] .presentation-zoom-plus { display: none; }
+/* Areas is a clean taxonomy overview with no magnifiers. Macro headings and
+ * the two horizontal titles retain their own architecture entries. */
+#architectureBoard[data-stage="areas"] .presentation-focus-hitarea {
+  display: none;
+}
+/* Retain a zero-width structural origin for the horizontal separator. It
+ * travels with the title's right edge instead of appearing through its text. */
+#architectureBoard[data-stage="areas"].is-reading-morph #crossGrid .presentation-focus-hitarea {
+  display: block;
+  pointer-events: none;
+}
+#architectureBoard[data-stage="areas"].is-reading-morph #crossGrid .presentation-focus-rail {
+  left: 100%;
+  width: 1px;
+  border: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+#architectureBoard[data-stage="areas"] :is(.pillar-zoom-hitarea, .layer-zoom-hitarea):disabled {
+  pointer-events: none;
+  cursor: default;
+}
+#architectureBoard[data-stage="areas"] .pillar > .pillar-zoom-hitarea { height: 100%; }
+#architectureBoard[data-stage="areas"] #crossGrid [data-zoom-node] > .layer-zoom-hitarea { width: 100%; }
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .presentation-focus-hitarea:is(:hover, :focus-visible) .presentation-focus-rail {
+  background: #edf5ff;
+}
+@media (max-width: 1100px) {
+  #architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) #crossGrid [data-zoom-node] {
+    grid-template-columns: 92px 44px minmax(0, 1fr);
+  }
+  #architectureBoard[data-stage="capabilities"] #crossGrid {
+    grid-template-rows: 80px 152px 32px;
+    gap: 8px;
+  }
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .security-product-groups {
+  pointer-events: none;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .security-product-groups :is(button, a) {
+  pointer-events: auto;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"])[data-presentation-active] :is(
+  .security-product-cryptography-core,
+  .security-ai-group .security-product-list-single
+) > .product-tile {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) [data-presentation-selected] > :is(.pillar-morph-surface, .layer-morph-frame) {
+  border-color: var(--pillar, var(--layer-border, var(--blue-60)));
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .pillar:has(> .presentation-focus-hitarea:hover) > .pillar-morph-surface {
+  border-color: var(--pillar);
+}
+/* In the wider integration pillar the platform stays on the left; adjacent
+ * product groups use the space on its right, retaining their original order. */
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .pillar-integration[data-presentation-two-columns] .integration-product-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  align-items: start;
+  gap: 8px;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .pillar-integration[data-presentation-two-columns] .integration-suite-product {
+  grid-column: 1;
+  grid-row: 1 / 4;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .pillar-integration[data-presentation-two-columns] .integration-product-groups > .product-group {
+  grid-column: 2;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .pillar-applications[data-presentation-two-columns] .applications-product-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  align-items: start;
+  gap: 8px;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .pillar-applications[data-presentation-two-columns] .ai-assisted-products {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .pillar-applications[data-presentation-two-columns] :is(.statistical-predictive-products, .applications-optimization-product) {
+  grid-column: 2;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) [data-presentation-selected="intelligence"] .intelligence-operations-content {
+  --dio-product-card-height: 64px;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) [data-presentation-selected="intelligence"] .intelligence-products .product-tile {
+  gap: 4px;
+  padding-inline: 4px;
+}
+/* Preserve column frames; only the secondary heading's coloured top cap is
+ * removed. Main pillar bands and the horizontal pillars keep their accent. */
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .pillar > .pillar-morph-surface {
+  border: var(--presentation-frame-border-width, 1px) solid var(--gray-30);
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) #crossGrid [data-zoom-node] > .layer-morph-frame {
+  border-top-width: 1px;
+}
+/* The accent starts across the whole Areas bar and follows its title as the
+ * heading contracts to the left in Capabilities and Products. */
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) #crossGrid [data-zoom-node] > .layer-zoom-hitarea::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--layer-border);
+  pointer-events: none;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) #crossGrid [data-zoom-node] > .layer-morph-title {
+  z-index: 5;
+  color: var(--layer-border);
+  pointer-events: none;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) #crossGrid [data-zoom-node] > .layer-zoom-hitarea:is(:hover, :focus-visible) {
+  background: var(--layer-hover-fill);
+  box-shadow: inset 3px 0 currentColor, inset 0 0 0 1px currentColor;
+}
+
+#architectureBoard:is([data-stage="capabilities"], [data-stage="products"]) #crossGrid [data-zoom-node] > .layer-morph-title {
+  padding-inline: 26px 8px;
+}
+
+@media (max-width: 1100px) {
+  #architectureBoard:is([data-stage="capabilities"], [data-stage="products"]) #crossGrid [data-zoom-node] > .layer-zoom-hitarea:enabled::after {
+    inset-block-start: auto;
+    inset-block-end: 6px;
+    width: 14px;
+    height: 14px;
+    transform: none;
+  }
+
+  #architectureBoard:is([data-stage="capabilities"], [data-stage="products"]) #crossGrid [data-zoom-node] > .layer-morph-title {
+    padding-inline: 6px;
+    padding-block-end: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]):not(.is-transitioning) #crossGrid [data-zoom-node] > .layer-zoom-hitarea {
+    transition: translate 250ms cubic-bezier(.2, .8, .2, 1), background-color 160ms, box-shadow 250ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  #architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]):not(.is-transitioning) #crossGrid [data-zoom-node] > .layer-zoom-hitarea:focus-visible {
+    translate: 0 -2px;
+    box-shadow: inset 3px 0 currentColor, inset 0 0 0 1px currentColor, 0 6px 10px -4px #16161655;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    #architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]):not(.is-transitioning) #crossGrid [data-zoom-node] > .layer-zoom-hitarea:hover {
+      translate: 0 -2px;
+      box-shadow: inset 3px 0 currentColor, inset 0 0 0 1px currentColor, 0 7px 12px -5px #16161655;
+    }
+  }
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .presentation-focus-footer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  bottom: 2px;
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 32px;
+  color: var(--pillar);
+  pointer-events: none;
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .presentation-focus-hitarea:is(:hover, :focus-visible) .presentation-focus-footer {
+  background: color-mix(in srgb, var(--pillar) 9%, white);
+}
+#architectureBoard:is([data-stage="products"], [data-stage="capabilities"], [data-stage="areas"]) .pillar > .pillar-body {
+  margin-bottom: 34px;
+}
+#architectureBoard[data-stage="areas"] .pillar > .pillar-body { margin-bottom: 0; }

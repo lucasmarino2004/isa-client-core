@@ -29,7 +29,7 @@ const examples = {
 };
 
 const strings = {
-  guide: ['Guía de uso', 'Documentation'],
+  guide: ['Arquitectura', 'Architecture'],
   subtitle: ['Seleccioná una etapa para ver qué recibe, qué hace y qué entrega.', 'Choose a step to explore its input, action and output.'],
   download: ['Descargar PNG', 'Download PNG'],
   example: ['Ejemplo', 'Example'],
@@ -230,6 +230,7 @@ function mount({ name, step }) {
   map?.destroy();
   document.documentElement.lang = locale ? 'en' : 'es';
   picker.value = name;
+  byId('architecture-link').href = './architecture/?lang=' + (locale ? 'en' : 'es') + '#products';
   lang.lang = locale ? 'es' : 'en';
   lang.textContent = locale ? 'ES' : 'EN';
   lang.setAttribute('aria-label', locale ? 'ES · Cambiar a español' : 'EN · Switch to English');

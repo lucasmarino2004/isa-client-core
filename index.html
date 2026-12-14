@@ -3,9 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore order fulfillment and data processing as interactive, keyboard-accessible process maps. Download a PNG or reuse the JavaScript module.">
+  <meta name="description" content="Explore a data architecture by area, capability or product and reuse the viewer with your own catalog.">
   <meta name="theme-color" content="#112f3c">
-  <title>ISA Client Core · Mapa interactivo</title>
+  <title>ISA Client Core · Architecture viewer</title>
+  <script>
+    // Keep existing order and data links. The default entry opens the architecture.
+    const view = location.hash.slice(1);
+    if (!view || ['areas', 'capabilities', 'products'].includes(view)) {
+      const target = new URL('./architecture/', location.href);
+      const language = new URLSearchParams(location.search).get('lang');
+      if (['es', 'en'].includes(language)) target.searchParams.set('lang', language);
+      target.hash = view || 'products';
+      location.replace(target.href);
+    }
+  </script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./map.css">
   <link rel="stylesheet" href="./layout.css">
@@ -21,7 +32,7 @@
         </svg>
         <span>ISA Client Core</span>
       </div>
-      <a class="docs" href="https://github.com/lucasmarino2004/isa-client-core#readme" data-string="guide">Guía de uso</a>
+      <a class="docs" href="./architecture/" id="architecture-link" data-string="guide">Arquitectura</a>
       <a href="https://github.com/lucasmarino2004/isa-client-core">GitHub
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg>
       </a>
@@ -86,7 +97,7 @@
     <p role="alert" id="error" hidden></p>
     <noscript>Activá JavaScript para explorar el mapa. Enable JavaScript to explore the map.</noscript>
     <footer>
-      <div><strong>ISA Client Core</strong> <a href="https://github.com/lucasmarino2004/isa-client-core/releases/tag/v0.1.0">v0.1.0</a></div>
+      <div><strong>ISA Client Core</strong> <a href="https://github.com/lucasmarino2004/isa-client-core/releases/tag/v0.2.0">v0.2.0</a></div>
       <span data-string="synthetic">Ejemplos con datos ficticios</span>
       <a href="https://github.com/lucasmarino2004/isa-client-core/issues/new/choose" data-string="issue">Informar un problema</a>
     </footer>

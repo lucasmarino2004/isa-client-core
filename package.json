@@ -1,7 +1,7 @@
 {
   "name": "isa-client-core",
-  "version": "0.1.0",
-  "description": "Keyboard-accessible process maps and PNG export for web applications",
+  "version": "0.2.0",
+  "description": "Browser-based architecture viewer, accessible process maps and PNG export",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -23,7 +23,15 @@
     "download.js",
     "map.css",
     "core.d.ts",
-    "download.d.ts"
+    "download.d.ts",
+    "architecture/architecture.css",
+    "architecture/architecture.js",
+    "architecture/catalog.js",
+    "architecture/index.html",
+    "architecture/pillar-focus.css",
+    "architecture/pillar-focus.js",
+    "architecture/viewer.css",
+    "architecture/viewer.js"
   ],
   "repository": {
     "type": "git",

@@ -9,12 +9,21 @@ const { chromium } = await import(PLAYWRIGHT_MODULE ? pathToFileURL(PLAYWRIGHT_M
 // Run from a subdirectory like GitHub Pages. Fulfill only the site's own files.
 const site = 'http://127.0.0.1/isa-client-core/';
 const files = new Map();
-for (const name of ['index.html', 'layout.css', 'map.css', 'core.js', 'example.js', 'download.js']) {
+const architecture = site + 'architecture/';
+const architectureFiles = [
+  'index.html', 'architecture.js', 'architecture.css', 'pillar-focus.js',
+  'pillar-focus.css', 'viewer.js', 'viewer.css', 'catalog.js'
+];
+for (const name of [
+  'index.html', 'layout.css', 'map.css', 'core.js', 'example.js', 'download.js',
+  ...architectureFiles.map(name => 'architecture/' + name)
+]) {
   const body = await readFile(new URL('../' + name, import.meta.url));
   const contentType = { html: 'text/html', css: 'text/css', js: 'text/javascript' }[name.split('.').pop()];
   files.set(site + name, { body, contentType: contentType + '; charset=utf-8' });
 }
 files.set(site, files.get(site + 'index.html'));
+files.set(architecture, files.get(architecture + 'index.html'));
 files.set(site + 'host.html', {
   contentType: 'text/html',
   body: '<!doctype html><link rel="stylesheet" href="./map.css"><main></main><aside dir="rtl"></aside>'
@@ -25,6 +34,7 @@ async function isolate(context, errors) {
     const url = new URL(route.request().url());
     if (url.href === 'http://127.0.0.1/favicon.ico') return route.fulfill({ status: 204 });
     url.search = '';
+    url.hash = '';
     const file = files.get(url.href);
     if (file && route.request().method() === 'GET') return route.fulfill(file);
     errors.push('unexpected request');
@@ -95,7 +105,7 @@ async function checkExample(page, mobile) {
     Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) <= innerWidth + 1
   ), 'Page exceeds viewport width');
 
-  await page.goto(site);
+  await page.goto(site + '#order');
   await page.locator('[data-map-ready]').first().waitFor({ state: 'attached' });
   assert.equal(await steps.count(), 6);
   await fits();
@@ -145,6 +155,89 @@ async function checkExample(page, mobile) {
   await checkDownload(page, activate);
 }
 
+async function checkArchitecture(page, mobile) {
+  const activate = control => mobile ? control.tap() : control.click();
+  const board = page.locator('#architectureBoard');
+  const tab = stage => page.locator(`.stage-tab[data-stage="${stage}"]`);
+  const zoom = board.locator('.presentation-focus-hitarea[data-presentation-focus="integration"]');
+  const product = board.locator('.product-tile[data-product]:visible').first();
+  const sheet = page.locator('dialog#sheet');
+
+  async function settled(stage, expanded = null) {
+    await page.waitForFunction(({ stage, expanded }) => {
+      const map = document.querySelector('#architectureBoard');
+      if (map?.dataset.stage !== stage || map.classList.contains('is-transitioning') ||
+          !window.PillarFocus || window.PillarFocus.moving) return false;
+      if (expanded === null) return true;
+      const button = map.querySelector('.presentation-focus-hitarea[data-presentation-focus="integration"]');
+      return button?.getAttribute('aria-expanded') === String(expanded);
+    }, { stage, expanded });
+    assert(await page.evaluate(() =>
+      Math.max(document.body.scrollWidth, document.documentElement.scrollWidth) <= innerWidth + 1
+    ), `Document overflows the viewport in ${stage}`);
+  }
+
+  async function checkStage(stage) {
+    await settled(stage);
+    assert.equal(await tab(stage).getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.stage-tab[data-stage][aria-pressed="true"]').count(), 1);
+    assert.equal(await board.locator('#pillarGrid > .pillar').count(), 6);
+    assert.equal(await board.locator('#crossGrid [data-zoom-node]').count(), 2);
+    if (stage === 'capabilities') await board.locator('.capability-item:visible').first().waitFor();
+    if (stage === 'products') await product.waitFor();
+  }
+
+  await page.goto(site + '?lang=es');
+  await page.waitForURL(architecture + '?lang=es#products');
+  await checkStage('products');
+  await activate(tab('areas'));
+  await checkStage('areas');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'es');
+  const band = board.locator('button[data-group="0"]');
+  await activate(band);
+  await sheet.waitFor({ state: 'visible' });
+  await activate(sheet.locator('.product-tile').first());
+  await sheet.locator('#info p').waitFor();
+  await activate(sheet.locator('#return'));
+  assert.equal(await sheet.locator('.product-tile').count(), 9);
+  await activate(sheet.locator('#close'));
+  await sheet.waitFor({ state: 'hidden' });
+
+  for (const stage of ['capabilities', 'products']) {
+    await activate(tab(stage));
+    await checkStage(stage);
+  }
+
+  await activate(product);
+  await sheet.waitFor({ state: 'visible' });
+  assert(await sheet.evaluate(dialog => dialog.open));
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
+  await settled('products', false);
+
+  await activate(zoom);
+  await settled('products', true);
+  assert.equal(await page.evaluate(() => window.PillarFocus.selected), 'integration');
+  await activate(board.locator('.pillar-integration .product-tile').first());
+  await sheet.waitFor({ state: 'visible' });
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
+  await settled('products', true);
+  await page.keyboard.press('Escape');
+  await settled('products', false);
+  assert.equal(await page.evaluate(() => window.PillarFocus.selected), '');
+  assert(await zoom.evaluate(button => button === document.activeElement), 'Escape should refocus the zoom control');
+  await activate(tab('areas'));
+  await checkStage('areas');
+
+  // Load each fragment in a new document, independent of in-page tab changes.
+  for (const stage of ['capabilities', 'products']) {
+    await page.goto('about:blank');
+    await page.goto(architecture + '?lang=es#' + stage);
+    await checkStage(stage);
+  }
+}
+
 const browser = await chromium.launch({
   headless: true, ...(CHROME_EXECUTABLE ? { executablePath: CHROME_EXECUTABLE } : { channel: 'chrome' })
 });
@@ -164,6 +257,12 @@ try {
       await checkImport(page);
       assert.deepEqual(errors, []);
       console.log('PASS Chrome', viewport.width, '×', viewport.height, 'example and module');
+      await page.close();
+      const viewer = await context.newPage();
+      viewer.setDefaultTimeout(8000);
+      await checkArchitecture(viewer, mobile);
+      assert.deepEqual(errors, []);
+      console.log('PASS Chrome', viewport.width, '×', viewport.height, 'architecture viewer');
     } finally {
       await context.close();
     }
